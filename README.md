@@ -25,9 +25,22 @@ This is a default room, not a reconstruction of an actual home. Window and open 
 
 ## Deployment
 
-Import this repository into Vercel using the Next.js preset. No environment variables or database are required.
+Import this repository into Vercel using the Next.js preset. No database is required; see Owner-only Google login for the required auth environment variables.
 
 For a Cloudflare-managed subdomain, add the exact hostname to the Vercel project, then create the DNS record Cloudflare-side using the target returned by Vercel. Preserve unrelated DNS records. Verify the hostname and HTTPS in Vercel.
+
+## Owner-only Google login
+
+The planner page requires a signed-in Google user whose verified email exactly matches `APP_ALLOWED_GOOGLE_EMAIL` (case-insensitive). There is no test bypass. The session token lives only in the host-only, HttpOnly, Secure (production), SameSite=Lax cookie `home-auth`; user attributes are read from Neon Auth on every request. Callback origins are validated against `HOME_AUTH_ORIGINS` (default: `https://home.sv7.online`, `https://home-space-eight.vercel.app`, `http://localhost:3000`). Furniture, room editing, browser-local storage and JSON import/export are unchanged.
+
+| Var | What |
+| --- | --- |
+| `APP_ALLOWED_GOOGLE_EMAIL` | The one owner-verified Gmail (already set in Vercel). |
+| `HOME_AUTH_ORIGINS` | Optional exact comma-separated origins allowed for sign-in/callback. |
+| `NEON_AUTH_BASE_URL` | Shared Neon Auth base URL (already set in Vercel). |
+| `NEON_DATABASE_URL` | Neon database URL used by `@neon/neon-js` (already set in Vercel). |
+
+Register the shared Google Console callback URI: `https://ep-quiet-mud-bivzjvv7.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth/callback/google`. No Google client secret is stored here.
 
 ## Existing service
 

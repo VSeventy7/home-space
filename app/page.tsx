@@ -1,2 +1,7 @@
 import HomePlanner from '@/components/home-planner';
-export default function Page(){ return <HomePlanner/>; }
+import { requireOwner } from '@/lib/auth';
+
+export default async function Page(){
+  await requireOwner();
+  return <HomePlanner/>;
+}
